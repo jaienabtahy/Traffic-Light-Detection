@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Street Practice</title>
+<meta name="claude:search" content="A calm practice game set on a New York street. Players rehearse crossing with a walk signal, handling a sudden loud noise and waiting in line at a bodega, one picture card at a time. An adult panel changes the prompts, sound, traffic, crowds and speed. Illustrated street scenes above large picture cards.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="home" hidden>All scenes</button>
+  <h1>Street Practice</h1>
+  <button id="adults" aria-expanded="false" aria-controls="settings">For grown-ups</button>
+</header>
+
+<main>
+  <div id="stage"><canvas id="scene" role="img" aria-label="A quiet New York street with a walk signal"></canvas></div>
+
+  <section id="menu" aria-label="Choose a scene">
+    <p>Pick a place to practice.</p>
+    <div id="choices"></div>
+  </section>
+
+  <section id="play" hidden>
+    <div id="card" aria-live="polite"><div id="picture"></div><p id="words"></p></div>
+    <p id="feedback" aria-live="polite"></p>
+    <div id="answers"></div>
+    <button id="hint" hidden>Show me the card</button>
+  </section>
+</main>
+
+<aside id="settings" hidden aria-label="Settings for grown-ups">
+  <div class="head"><h2>For grown-ups</h2><button id="close">Done</button></div>
+  <p>Change one thing at a time. Stop whenever your child wants to.</p>
+  <form id="form"></form>
+  <h3>Before you use this</h3>
+  <p>This is a practice game, not therapy, and it has not been tested with children. Ask your child's therapist or teacher which scene and settings fit.</p>
+  <p>Finishing the game does not mean a child can cross alone. On a real street, a grown-up always decides when to cross.</p>
+</aside>
+
+<script src="scenarios.js"></script>
+<script src="pictures.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

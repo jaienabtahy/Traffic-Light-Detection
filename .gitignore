@@ -6,6 +6,8 @@ venv/
 /dataset/
 /real_photos/
 *_detected.*
+*_glasses.mp4
+glasses_demo.mp4
 
 # Unity (generated; rebuilt when the project is opened)
 unity/[Ll]ibrary/
