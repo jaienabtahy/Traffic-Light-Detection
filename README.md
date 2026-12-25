@@ -1,34 +1,71 @@
-# Traffic Light Detection Using Synthetic Data
-This is a portfolio project developed by [Jaien Abtahi] aimed at improving traffic light detection using synthetic data generated in Unity and machine learning models like TensorFlow and OpenCV.
+# NYC Walk Signal Detection
 
-## Overview
-The project uses Unity game engine to create synthetic data for training machine learning models to detect traffic lights. By generating synthetic data, the project can simulate different lighting conditions and traffic scenarios to train models that are robust to real-world conditions.
+Finds pedestrian signals in photos, video or a webcam feed and reads them as **WALK** or **DON'T WALK**. The model is trained only on synthetic images.
 
-The project uses TensorFlow and OpenCV machine learning models to detect traffic lights in images and videos. The project includes scripts that can be easily adapted to any camera source or video stream.
+![Detections on 12 generated test scenes](docs/examples.jpg)
 
-## Technologies Used
-The project uses the following technologies:
+*The first 12 scenes of the test set, not hand-picked. The model never saw them in training.*
 
-- Unity game engine for synthetic data generation
-- TensorFlow machine learning library for object detection
-- OpenCV computer vision library for image processing
-- Python programming language for machine learning and data processing
-## Features
-The project includes the following features:
+## Results
 
-- Synthetic data generation for training machine learning models
-- Object detection using TensorFlow machine learning models
-- Traffic light detection using OpenCV computer vision techniques
-- Scripts that can be easily adapted to any camera source or video stream
-## Project Contributions
-The following contributions were made to the project by [Jaien Abtahi]:
+Measured on 1,000 generated scenes held out from training, counting detections of at least 50% confidence:
 
-- Designed and developed the synthetic data generation pipeline using Unity
-- Trained TensorFlow machine learning models for traffic light detection using synthetic data
-- Implemented OpenCV techniques for traffic light detection in images and videos
-- Developed scripts for camera integration and video stream processing
-- Conducted testing and validation to evaluate the effectiveness of the models
-## Credits
-This project was developed by [Jaien Abtahi] 
-## Conclusion
-This project demonstrates the potential of synthetic data generation for training machine learning models that are robust to real-world conditions. By using Unity to create synthetic data, the project can simulate different lighting conditions and traffic scenarios to improve traffic light detection. The project can be used as a foundation for further research and development in the field of traffic light detection and computer vision. With the rise of autonomous vehicles and smart cities, this project showcases the potential to use machine learning and computer vision to improve traffic safety and efficiency.
+| Signal | Precision | Recall | AP50 |
+|---|---|---|---|
+| WALK | 96.4% | 89.6% | 0.958 |
+| DON'T WALK | 97.8% | 92.0% | 0.972 |
+
+Size matters most. In a 320-pixel image, it finds 99% of signals at least 80 pixels tall, 94% of those from 32 to 80, and 77% of those under 32. It raised a false alarm in 4.8% of the scenes that had no lit signal. Full numbers are in [`docs/results.json`](docs/results.json).
+
+> **Not yet tested on real walk signals.** These scores are for generated images. In a quick check on 13 ordinary photos with no signal in them, it wrongly reported WALK in 3, so expect more mistakes on real streets. Do not use this to decide when to cross.
+
+## Try it
+
+Needs Python 3.10 or newer.
+
+```bash
+pip install -r requirements.txt
+
+python -m walksignal.detect photo.jpg     # saves photo_detected.jpg
+python -m walksignal.detect clip.mp4      # saves clip_detected.mp4
+python -m walksignal.detect 0             # webcam
+```
+
+For signals that are far away, add `--tiles 3`. It searches more close-up crops and runs slower.
+
+## How it works
+
+1. **Generate.** [`synth.py`](walksignal/synth.py) draws street scenes in code: day and night, crosswalks, cars, trees, people and lit windows. Signals vary in size, angle, brightness, housing and style (solid, LED dots or outline, with or without a countdown). Traffic lights, street signs and switched-off signals are added as decoys. Labels are exact because the code knows where it drew each signal.
+2. **Train.** [`model.py`](walksignal/model.py) is a small TensorFlow network, about 3 MB, that predicts the center and size of each signal. It trained on 10,000 scenes on a 2-core CPU, and the best round on a separate validation set was kept.
+3. **Detect.** [`detect.py`](walksignal/detect.py) runs the network on the whole frame plus overlapping close-ups, then merges the results.
+
+## Reproduce it
+
+```bash
+python -m walksignal.train                          # 10,000 scenes, 14 rounds
+python -m walksignal.evaluate                       # the table above
+python -m walksignal.generate --count 1000          # export images with COCO labels
+python -m pytest                                    # tests
+```
+
+## Test it on real photos
+
+Sort photos into `real_photos/walk`, `real_photos/dont_walk` and, optionally, `real_photos/none`, then run:
+
+```bash
+python -m walksignal.evaluate --photos real_photos
+```
+
+It reports how many photos it read correctly and lists the ones it got wrong.
+
+## History
+
+The project began in 2022 as a Unity scene that rendered labeled images of a pedestrian signal. That scene is in [`unity/`](unity). In December 2026 the generator was rebuilt in Python, and the detector, scoring and tests were added.
+
+## Next
+
+- Measure accuracy on real NYC photos, then add some to training
+- Smooth results across video frames
+- Read the countdown number
+
+By Jaien Abtahi

@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+/dataset/
+/real_photos/
+*_detected.*
+
+# Unity (generated; rebuilt when the project is opened)
+unity/[Ll]ibrary/
+unity/[Tt]emp/
+unity/[Oo]bj/
+unity/[Ll]ogs/
+unity/[Uu]ser[Ss]ettings/
+unity/[Bb]uild/
+unity/*.csproj
+unity/*.sln

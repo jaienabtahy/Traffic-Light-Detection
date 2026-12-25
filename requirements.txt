@@ -1,0 +1,4 @@
+tensorflow>=2.22
+opencv-python>=4.8
+numpy
+pytest
